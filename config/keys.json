@@ -1,0 +1,12 @@
+{
+  "global": {
+    "shift-up": "space.prev",
+    "shift-down": "space.next"
+  },
+  "layout:cafe": {
+    "alt-space": "layout.toggle:cafe"
+  },
+  "layout:office": {
+    "alt-space": "layout.toggle:office"
+  }
+}

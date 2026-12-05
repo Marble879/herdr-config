@@ -4,7 +4,7 @@
 
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, props, run, theme } from "herdr";
+import { agents, checking, nextCommand, props, run, setShared, shared, theme } from "herdr";
 // Demo customers, for screenshots: open with props { demo: true }.
 const DEMO = [
   ["d1", "working", "api", "refactor"],
@@ -35,10 +35,26 @@ function hash(s) {
   return h;
 }
 
+// "Pause motion" stops the people moving (café and office share it); bubbles keep going.
+const STILL = "scene.still";
+const move = (el, prop, policy) => (shared(STILL) === true ? el : el.loop(prop, policy));
+
 const at = (x, y) => div().absolute().left(x).top(y);
 const pic = (file, w, h) => image(`${ART}/${file}`).w(w).h(h);
 
 export default class Cafe extends View {
+  // `<mod>.toggle_motion` (a key or `herdr-app do`) flips "Pause motion" too.
+  init(_props, cx) {
+    if (checking()) return;
+    cx.spawn(async (cx) => {
+      for (;;) {
+        const c = await nextCommand();
+        if (String(c).endsWith("toggle_motion")) setShared(STILL, shared(STILL) !== true);
+        cx.notify();
+      }
+    });
+  }
+
   render() {
     const t = theme();
     const list = props()?.demo ? DEMO : agents();
@@ -71,7 +87,35 @@ export default class Cafe extends View {
       .child(div().absolute().left(0).right(0).bottom(88).h(3).bg(TRIM))
       .child(div().absolute().left(0).bottom(0).h(48).child(pic("floor.svg", 3000, 48)))
       .child(this.lights())
-      .child(row);
+      .child(row)
+      .child(this.motionButton());
+  }
+
+  motionButton() {
+    const still = shared(STILL) === true;
+    return h_flex()
+      .id("motion")
+      .absolute()
+      .top(16)
+      .right(10)
+      .gap(5)
+      .items_center()
+      .px(7)
+      .py(2)
+      .rounded(4)
+      .bg("#00000055")
+      .text_size(10)
+      .text_color("#eeeeee")
+      .opacity(0.75)
+      .cursor_pointer()
+      .hover((s) => s.bg("#00000099").opacity(1))
+      .on_click(() => setShared(STILL, !still))
+      .child(
+        still
+          ? pic("play.svg", 7, 8)
+          : h_flex().gap(2).child(div().w(2).h(8).bg("#eeeeee")).child(div().w(2).h(8).bg("#eeeeee")),
+      )
+      .child(still ? "Resume motion" : "Pause motion");
   }
 
   // String lights along the top of the wall: each bulb twinkles on its own beat.
@@ -106,9 +150,11 @@ export default class Cafe extends View {
     else if (busy) bubble = this.box("#1f5c45", div().w(48).frames(["brewing", "brewing.", "brewing..", "brewing..."], 350));
 
     // The barista paces behind the counter; hurries when someone needs them.
-    const barista = at(52, 30)
-      .child(pic("barista.svg", 40, 48))
-      .loop("left", blocked ? { from: 50, to: 96, period: 900 } : { from: 46, to: 76, period: 4200 });
+    const barista = move(
+      at(52, 30).child(pic("barista.svg", 40, 48)),
+      "left",
+      blocked ? { from: 50, to: 96, period: 900 } : { from: 46, to: 76, period: 4200 },
+    );
 
     return v_flex()
       .flex_none()
@@ -168,12 +214,12 @@ export default class Cafe extends View {
 
     const top = st === "idle" ? 32 : 30;
     let person = at(40, top).child(pic(`p${n}.svg`, 40, 48));
-    if (st === "done") person = person.loop("top", { from: top, to: top - 8, period: 650 });
-    if (st === "blocked") person = person.loop("left", { from: 38, to: 42, period: 320 });
+    if (st === "done") person = move(person, "top", { from: top, to: top - 8, period: 650 });
+    if (st === "blocked") person = move(person, "left", { from: 38, to: 42, period: 320 });
 
     const hand = (x, period) => {
       const h = at(x, 70).w(6).h(4).bg(skin);
-      return st === "working" ? h.loop("top", { from: 70, to: 66, period }) : h;
+      return st === "working" ? move(h, "top", { from: 70, to: 66, period }) : h;
     };
 
     // The laptop's logo glows in the agent's status color.
@@ -187,7 +233,7 @@ export default class Cafe extends View {
     const bits = [
       at(36, 48).child(pic("chair.svg", 48, 36)),
       person,
-      st === "blocked" ? at(80, 18).w(6).h(18).bg(skin).loop("top", { from: 14, to: 22, period: 380 }) : null,
+      st === "blocked" ? move(at(80, 14).w(6).h(18).bg(skin), "top", { from: 14, to: 22, period: 380 }) : null,
       at(0, 74).child(pic("table.svg", W, 48)),
       at(42, 52).child(pic("laptop.svg", 36, 24)),
       glow,

@@ -62,6 +62,9 @@ it is the reference for layouts, keys and mods on the installed version.
 - Statuses: working (types, logo pulses), blocked (raises hand, "excuse me!", barista
   rushes), done (jumps, "done! ✓"), idle (sips coffee). Click a customer: `agent.focus`.
 - `alt-space` runs `layout.toggle:cafe`. Hiding keeps the mod running.
+- Pause motion: the button sets shared state `scene.still` (true = people don't move;
+  bubbles, lights and steam still animate). `cafe.toggle_motion` / `office.toggle_motion`
+  flip it from a key or `herdr-app do`.
 - Demo with fake customers in every state:
   `herdr-app do tab.new '{"name":"demo","mod":"cafe","props":{"demo":true}}'`.
 - Art: pixel SVGs in `mods/<name>/art/`, drawn with `shape-rendering="crispEdges"`.

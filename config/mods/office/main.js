@@ -4,7 +4,7 @@
 
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, props, run, theme } from "herdr";
+import { agents, checking, nextCommand, props, run, setShared, shared, theme } from "herdr";
 // Demo customers, for screenshots: open with props { demo: true }.
 const DEMO = [
   ["d1", "working", "api", "refactor"],
@@ -19,6 +19,10 @@ const DEMO = [
 
 
 const ART = "mods/office/art";
+// "Pause motion" stops the people moving (café and office share it); bubbles keep going.
+const STILL = "scene.still";
+const move = (el, prop, policy) => (shared(STILL) === true ? el : el.loop(prop, policy));
+const pic = (file, w, h) => image(`${ART}/${file}`).w(w).h(h);
 const WALL = "#2f3440";
 const WALL_TRIM = "#3a4150";
 const FLOOR = "#5b4636";
@@ -35,7 +39,17 @@ function hash(s) {
 }
 
 export default class Office extends View {
-  init() {}
+  // `<mod>.toggle_motion` (a key or `herdr-app do`) flips "Pause motion" too.
+  init(_props, cx) {
+    if (checking()) return;
+    cx.spawn(async (cx) => {
+      for (;;) {
+        const c = await nextCommand();
+        if (String(c).endsWith("toggle_motion")) setShared(STILL, shared(STILL) !== true);
+        cx.notify();
+      }
+    });
+  }
 
   render() {
     const t = theme();
@@ -91,7 +105,35 @@ export default class Office extends View {
           .child(div().absolute().left(0).right(0).top(15).h(1).bg(FLOOR_LINE))
           .child(div().absolute().left(0).right(0).top(31).h(1).bg(FLOOR_LINE)),
       )
-      .child(row);
+      .child(row)
+      .child(this.motionButton());
+  }
+
+  motionButton() {
+    const still = shared(STILL) === true;
+    return h_flex()
+      .id("motion")
+      .absolute()
+      .top(16)
+      .right(10)
+      .gap(5)
+      .items_center()
+      .px(7)
+      .py(2)
+      .rounded(4)
+      .bg("#00000055")
+      .text_size(10)
+      .text_color("#eeeeee")
+      .opacity(0.75)
+      .cursor_pointer()
+      .hover((s) => s.bg("#00000099").opacity(1))
+      .on_click(() => setShared(STILL, !still))
+      .child(
+        still
+          ? pic("play.svg", 7, 8)
+          : h_flex().gap(2).child(div().w(2).h(8).bg("#eeeeee")).child(div().w(2).h(8).bg("#eeeeee")),
+      )
+      .child(still ? "Resume motion" : "Pause motion");
   }
 
   decor(file, w, h, lift) {
@@ -115,14 +157,14 @@ export default class Office extends View {
       .left(charLeft)
       .top(charTop)
       .child(image(`${ART}/p${n}.svg`).w(40).h(48));
-    if (st === "done") person = person.loop("top", { from: charTop, to: charTop - 8, period: 650 });
-    if (st === "blocked") person = person.loop("left", { from: charLeft - 2, to: charLeft + 2, period: 300 });
+    if (st === "done") person = move(person, "top", { from: charTop, to: charTop - 8, period: 650 });
+    if (st === "blocked") person = move(person, "left", { from: charLeft - 2, to: charLeft + 2, period: 300 });
     if (st === "idle") person = person.opacity(0.85);
 
     // hands on the desk (typing when working)
     const hand = (x, period) => {
       let h = div().absolute().left(x).top(deskTop - 3).w(7).h(4).bg(skin);
-      return st === "working" ? h.loop("top", { from: deskTop - 3, to: deskTop - 7, period }) : h;
+      return st === "working" ? move(h, "top", { from: deskTop - 3, to: deskTop - 7, period }) : h;
     };
 
     // raised hand when blocked
@@ -135,7 +177,7 @@ export default class Office extends View {
             .w(6)
             .h(18)
             .bg(skin)
-            .loop("top", { from: 10, to: 16, period: 400 })
+            .when(shared(STILL) !== true, (el) => el.loop("top", { from: 10, to: 16, period: 400 }))
         : null;
 
     // monitor + screen glow

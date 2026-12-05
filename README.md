@@ -16,6 +16,11 @@ Each customer is a live agent. What they do tells you its status at a glance:
 
 Click a customer to jump straight to that agent's terminal.
 
+Too lively? The **Pause motion** button in the top-right corner freezes the people
+(no typing, jumping, fidgeting or pacing). Speech bubbles like "excuse me!" and
+"coming!" keep going, so you still see who needs you. The choice is saved and shared
+by the café and the office.
+
 ![Office](images/office.png)
 
 ## What's in here

@@ -43,7 +43,22 @@ it is the reference for layouts, keys and mods on the installed version.
      (undo: `gsettings reset org.gnome.desktop.wm.keybindings activate-window-menu`).
      Other desktops (KDE, Hyprland, Sway): check their shortcuts for alt+space.
 
-5. **Check and switch.**
+5. **Agent names in the sidebar.** In Herdr's Agents list (grouped by status) each row
+   shows the space name, so two agents in one space look the same. This setup shows each
+   agent's own session name instead. Herdr's sidebar mod isn't copied here (it's
+   Herdr's code), so make the change on this machine:
+   - `herdr-app do mod.clone '{"name":"sheet-side","as":"sidebar-names"}'`
+   - In `mods/sidebar-names/agents.js`, in `row(...)`, replace the line
+     `const title = full ? a.space_name || label : detail ?? (...)` so that when `full`
+     the title is `detail || a.space_name || label` (the rest unchanged), and stop
+     showing the dim `` `· ${detail}` `` suffix (keep the row's tooltip, which names
+     the space).
+   - In `layouts/cafe.json` and `layouts/office.json`, change every
+     `"mod": "sheet-side"` to `"mod": "sidebar-names"`.
+   - `herdr-app check <home>/mods/sidebar-names`. If the code differs on this version,
+     make the equivalent change, or skip this step and tell the person.
+
+6. **Check and switch.**
    ```sh
    herdr-app check <home>/mods/cafe
    herdr-app check <home>/mods/office
@@ -54,7 +69,7 @@ it is the reference for layouts, keys and mods on the installed version.
    Look at the screenshot: the café strip should be along the bottom of the window,
    with one customer per running agent.
 
-6. **Leave notes.** Append a short note to `<home>/AGENTS.local.md` saying what was
+7. **Leave notes.** Append a short note to `<home>/AGENTS.local.md` saying what was
    installed and from where, so future agents on this machine know.
 
 ## Reference

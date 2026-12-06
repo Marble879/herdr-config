@@ -41,9 +41,10 @@ AGENTS.md                    step-by-step install guide for an AI agent
 | Key | Does |
 |---|---|
 | `alt-space` | show / hide the café (or office) strip |
-| `shift-↑` / `shift-↓` | previous / next space |
+| `shift-↑` / `shift-↓` | previous / next agent |
 | `alt-←` / `alt-→` | pane left / right *(Herdr default)* |
 | `alt-↑` / `alt-↓` | previous / next agent *(Herdr default)* |
+| `alt-1` … `alt-9` | jump to space 1–9 *(Herdr default)* |
 
 `ctrl-shift-l` cycles layouts: café, office, and Herdr's normal one.
 

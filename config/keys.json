@@ -1,7 +1,7 @@
 {
   "global": {
-    "shift-up": "space.prev",
-    "shift-down": "space.next"
+    "shift-up": "agent.prev",
+    "shift-down": "agent.next"
   },
   "layout:cafe": {
     "alt-space": "layout.toggle:cafe"

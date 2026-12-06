@@ -36,13 +36,13 @@ images/                      screenshots
 AGENTS.md                    step-by-step install guide for an AI agent
 ```
 
-### Agent names in the sidebar
+### Pane names in the sidebar
 
-Herdr's Agents list normally leads with the space name, so two agents in the same
-space look the same. Here each row shows the agent's session name instead (what it's
-working on), with the space in the tooltip. This is a small edit to a copy of Herdr's
-own sidebar mod, so it isn't in this repo: [AGENTS.md](AGENTS.md) tells the
-installing agent how to make it.
+Herdr's Agents list labels agents by their space, so two agents in the same space look
+alike. Name a pane (Rename pane) and the Agents list shows that name instead; unnamed
+agents look just as Herdr shows them. This is a small edit to a copy of Herdr's own
+sidebar mod, so it isn't in this repo: [AGENTS.md](AGENTS.md) tells the installing
+agent how to make it.
 
 ### Keys
 

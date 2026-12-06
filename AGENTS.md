@@ -43,16 +43,16 @@ it is the reference for layouts, keys and mods on the installed version.
      (undo: `gsettings reset org.gnome.desktop.wm.keybindings activate-window-menu`).
      Other desktops (KDE, Hyprland, Sway): check their shortcuts for alt+space.
 
-5. **Agent names in the sidebar.** In Herdr's Agents list (grouped by status) each row
-   shows the space name, so two agents in one space look the same. This setup shows each
-   agent's own session name instead. Herdr's sidebar mod isn't copied here (it's
-   Herdr's code), so make the change on this machine:
+5. **Pane names in the sidebar.** Herdr's Agents list labels each agent by its space,
+   so two agents in one space look alike. Here an agent whose pane the person named
+   (`pane.rename`) shows that name instead; unnamed agents look exactly as in Herdr.
+   Herdr's sidebar mod isn't copied here (it's Herdr's code), so make the change on
+   this machine:
    - `herdr-app do mod.clone '{"name":"sheet-side","as":"sidebar-names"}'`
-   - In `mods/sidebar-names/agents.js`, in `row(...)`, replace the line
-     `const title = full ? a.space_name || label : detail ?? (...)` so that when `full`
-     the title is `detail || a.space_name || label` (the rest unchanged), and stop
-     showing the dim `` `· ${detail}` `` suffix (keep the row's tooltip, which names
-     the space).
+   - In `mods/sidebar-names/agents.js`, in `row(...)`, where `title` is computed, add
+     `const own = a.pane_name?.trim() || null;` and use `own` as the title when set.
+     Show the dim `` `· ${detail}` `` suffix only when `own` is null (keep it otherwise
+     exactly as Herdr has it).
    - In `layouts/cafe.json` and `layouts/office.json`, change every
      `"mod": "sheet-side"` to `"mod": "sidebar-names"`.
    - `herdr-app check <home>/mods/sidebar-names`. If the code differs on this version,
